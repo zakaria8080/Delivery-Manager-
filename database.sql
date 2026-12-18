@@ -1,10 +1,13 @@
--- 1. CREATION DATABASE
+
+-- 1. Creation database
 
 CREATE DATABASE IF NOT EXISTS delivery_service;
 
 USE delivery_service;
 
--- 2. TABLE COURİERS
+
+-- 2. Creation table couriers
+
 CREATE TABLE couriers (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL UNIQUE,
@@ -13,7 +16,8 @@ CREATE TABLE couriers (
     description VARCHAR(120)
 );
 
--- 3. TABLE DELIVERIES
+
+-- 3. Creation table deliveries
 
 CREATE TABLE deliveries (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -23,12 +27,11 @@ CREATE TABLE deliveries (
     status ENUM('pending', 'delivered') NOT NULL DEFAULT 'pending',
     delivery_date DATE NOT NULL,
     courier_id INT NOT NULL,
-
-    FOREIGN KEY (courier_id)
-    REFERENCES couriers(id)
+    FOREIGN KEY (courier_id) REFERENCES couriers(id)
 );
 
--- 4. INSERT COURİERS
+
+-- 4. Insert couriers
 
 INSERT INTO couriers (name, phone, vehicle_type, description)
 VALUES
@@ -39,7 +42,8 @@ VALUES
 ('Mehdi Karim', '0656789012', 'motorcycle', 'Livreur quartier nord'),
 ('Anas Berrada', '0667890123', 'car', 'Livreur quartier sud');
 
--- 5. INSERT 30 DELIVERIES
+
+-- 5. Insert deliveries
 
 INSERT INTO deliveries
 (order_reference, description, amount, status, delivery_date, courier_id)
@@ -75,152 +79,210 @@ VALUES
 ('ORD-029', 'Telephone iPhone', 8900, 'delivered', '2026-12-13', 5),
 ('ORD-030', 'Table bureau', 1400, 'pending', '2026-12-14', 6);
 
--- 6. UPDATE DELIVERY
+
+-- 6. Update delivery
 
 UPDATE deliveries
 SET status = 'delivered'
 WHERE id = 3;
 
--- 7. DELETE DELIVERY
+
+-- 7. Delete delivery
 
 DELETE FROM deliveries
 WHERE id = 30;
 
--- 8. RECHERCHE ET FILTRAGE
+
+-- 8. Recherche et filtrage
 
 -- Toutes les livraisons
+
 SELECT * FROM deliveries;
 
+
 -- Livraisons en attente
+
 SELECT * FROM deliveries
 WHERE status = 'pending';
 
+
 -- Livraisons effectuees
+
 SELECT * FROM deliveries
 WHERE status = 'delivered';
 
+
 -- Montant superieur a 500 DH
+
 SELECT * FROM deliveries
 WHERE amount > 500;
 
--- Livraisons entre deux dates
+
+-- Livraisons effectuees entre deux dates
+
 SELECT * FROM deliveries
-WHERE delivery_date BETWEEN '2026-10-01' AND '2026-11-30';
+WHERE status = 'delivered'
+AND delivery_date BETWEEN '2026-10-01' AND '2026-11-30';
+
 
 -- Livraisons d'un livreur precis
+
 SELECT * FROM deliveries
 WHERE courier_id = 1;
 
+
 -- Recherche par description
+
 SELECT * FROM deliveries
 WHERE description LIKE '%ordinateur%';
 
+
 -- Trier par date
+
 SELECT * FROM deliveries
 ORDER BY delivery_date DESC;
 
+
 -- Trier par montant
+
 SELECT * FROM deliveries
 ORDER BY amount DESC;
 
+
 -- Les 5 montants les plus eleves
+
 SELECT * FROM deliveries
 ORDER BY amount DESC
 LIMIT 5;
 
--- Les 10 dernieres livraisons
+
+-- Les 10 dernieres livraisons enregistrees
+
 SELECT * FROM deliveries
-ORDER BY delivery_date DESC, id DESC
+ORDER BY id DESC
 LIMIT 10;
 
--- 9. JOINTURE ENTRE LES DEUX TABLES
+
+-- 9. Jointure entre les deux tables
+
 SELECT
-    deliveries.id, deliveries.order_reference, deliveries.description,
-    deliveries.amount, deliveries.status, deliveries.delivery_date,
-    couriers.name, couriers.phone
+    deliveries.id,
+    deliveries.order_reference,
+    deliveries.description,
+    deliveries.amount,
+    deliveries.status,
+    deliveries.delivery_date,
+    couriers.name,
+    couriers.phone
 FROM deliveries
 INNER JOIN couriers
 ON deliveries.courier_id = couriers.id;
 
--- 10. CALCULS ET STATISTIQUES
+
+-- 10. Calculs et statistiques
 
 -- Montant total
+
 SELECT SUM(amount) AS total_amount
 FROM deliveries;
 
+
 -- Montant total des livraisons effectuees
+
 SELECT SUM(amount) AS total_delivered
 FROM deliveries
 WHERE status = 'delivered';
 
+
 -- Montant total des livraisons en attente
+
 SELECT SUM(amount) AS total_pending
 FROM deliveries
 WHERE status = 'pending';
 
+
 -- Nombre total des livraisons
+
 SELECT COUNT(*) AS total_deliveries
 FROM deliveries;
 
+
 -- Montant moyen
+
 SELECT AVG(amount) AS average_amount
 FROM deliveries;
 
+
 -- Livraison avec montant le plus eleve
+
 SELECT *
 FROM deliveries
 ORDER BY amount DESC
 LIMIT 1;
 
+
 -- Livraison avec montant le moins eleve
+
 SELECT *
 FROM deliveries
 ORDER BY amount ASC
 LIMIT 1;
 
--- Montant total pendant novembre 2026
+
+-- Montant total des livraisons effectuees pendant novembre 2026
+
 SELECT SUM(amount) AS monthly_total
 FROM deliveries
 WHERE status = 'delivered'
 AND MONTH(delivery_date) = 11
 AND YEAR(delivery_date) = 2026;
 
--- Nombre de livraisons pendant novembre 2026
+
+-- Nombre de livraisons effectuees pendant novembre 2026
+
 SELECT COUNT(*) AS monthly_deliveries
 FROM deliveries
 WHERE status = 'delivered'
 AND MONTH(delivery_date) = 11
 AND YEAR(delivery_date) = 2026;
 
--- 11. GROUP BY
+
+-- 11. Group By
 
 -- Nombre de livraisons par livreur
+
 SELECT
     couriers.name,
     COUNT(deliveries.id) AS total_deliveries
 FROM couriers
-INNER JOIN deliveries
+LEFT JOIN deliveries
 ON couriers.id = deliveries.courier_id
 GROUP BY couriers.id, couriers.name;
 
+
 -- Montant total par livreur
+
 SELECT
     couriers.name,
     SUM(deliveries.amount) AS total_amount
 FROM couriers
-INNER JOIN deliveries
+LEFT JOIN deliveries
 ON couriers.id = deliveries.courier_id
 GROUP BY couriers.id, couriers.name;
 
+
 -- Nombre de livraisons par statut
+
 SELECT
     status,
     COUNT(*) AS total
 FROM deliveries
 GROUP BY status;
 
--- 12. AFFICHER LES TABLES FINALES
+
+-- 12. Afficher les tables finales
 
 SELECT * FROM couriers;
 
 SELECT * FROM deliveries;
+
